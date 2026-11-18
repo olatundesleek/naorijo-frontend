@@ -5,7 +5,7 @@ type MembershipFields<TMembership, TPlatformMembership> = {
   platformMember?: TPlatformMembership | null;
 };
 
-export type LoginResponse<TUser extends MembershipFields<TMembership, TPlatformMembership>, TMembership, TPlatformMembership> = {
+export type LoginResponse<TUser, TMembership, TPlatformMembership> = {
   csrfToken?: string;
   user?: TUser;
 } & MembershipFields<TMembership, TPlatformMembership>;
@@ -13,7 +13,7 @@ export type LoginResponse<TUser extends MembershipFields<TMembership, TPlatformM
 export function normalizeLoginUser<
   TMembership,
   TPlatformMembership,
-  TUser extends MembershipFields<TMembership, TPlatformMembership>,
+  TUser extends object,
 >(
   response: LoginResponse<TUser, TMembership, TPlatformMembership>,
 ): (TUser & MembershipFields<TMembership, TPlatformMembership>) | undefined {
