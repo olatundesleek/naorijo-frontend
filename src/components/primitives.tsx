@@ -30,7 +30,7 @@ const buttonVariants = {
   primary:
     'border-transparent bg-brand text-white hover:enabled:bg-brand-hover',
   secondary:
-    'border-button-secondary-border bg-button-secondary-background text-foreground hover:enabled:border-button-secondary-hover-border hover:enabled:bg-button-secondary-hover-background contrast-more:border-field-border-contrast',
+    'border-button-secondary-border bg-white/82 text-foreground hover:enabled:border-button-secondary-hover-border hover:enabled:bg-button-secondary-hover-background contrast-more:border-field-border-contrast',
   quiet: 'border-transparent bg-transparent text-brand',
   danger:
     'border-transparent bg-danger text-white hover:enabled:bg-button-danger-hover',
@@ -194,7 +194,7 @@ export function Dialog({
         >
           ×
         </button>
-        <p className='mt-0 mb-[.65rem] text-[.68rem] leading-[1.4] font-bold tracking-[.14em] text-dialog-eyebrow'>
+        <p className='mt-0 mb-[.65rem] text-[.68rem] leading-[1.4] font-bold tracking-[.14em] text-eyebrow'>
           Please confirm
         </p>
         <h2
@@ -296,7 +296,7 @@ export function PageHeading({ eyebrow, title, description, action }: {
     <div className='mb-[1.6rem] flex items-end justify-between gap-6 [@media(max-width:760px)]:items-start [@media(max-width:760px)]:flex-col [@media(max-width:760px)]:gap-4'>
       <div>
         {eyebrow && (
-          <p className='mb-[.65rem] text-[.68rem] leading-[1.4] tracking-[.14em] font-bold text-[#477466]'>
+          <p className='mb-[.65rem] text-[.68rem] leading-[1.4] tracking-[.14em] font-bold text-eyebrow'>
             {eyebrow}
           </p>
         )}
@@ -322,7 +322,7 @@ export function EmptyState({ title, children }: { title: string; children: React
   return (
     <div className='flex min-h-52 flex-col items-center justify-center rounded-2xl border border-dashed border-[#d9e3dc] bg-surface/56 p-8 text-center'>
       <span
-        className='mb-[.8rem] grid size-[2.6rem] place-items-center rounded-full bg-[#ecf5ed] text-[1.5rem] text-(--green)'
+        className='mb-[.8rem] grid size-[2.6rem] place-items-center rounded-full bg-[#ecf5ed] text-[1.5rem] text-brand'
         aria-hidden='true'
       >
         ○

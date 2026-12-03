@@ -37,6 +37,70 @@ const flowCopy: Record<Flow, { title: string; description: string; endpoint: str
   },
 };
 
+function AuthTailwindShell({
+  title,
+  description,
+  children,
+}: {
+  title: string;
+  description: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <main className='min-h-screen bg-[radial-gradient(ellipse_at_50%_20%,#edf3eb_0,#f8faf6_38%,#fbfcf9_75%)]'>
+      <header className='flex items-center justify-between px-[clamp(1.25rem,6vw,5rem)] py-6 max-[760px]:px-[1.1rem] max-[760px]:py-[1.2rem]'>
+        <Brand />
+        <Link
+          className='text-[.81rem] font-semibold text-foreground-muted hover:text-brand-hover'
+          href='/login'
+        >
+          Sign in{' '}
+          <span className='text-[#588575]' aria-hidden='true'>
+            ↗
+          </span>
+        </Link>
+      </header>
+      <section className='mx-auto mt-12 mb-6 w-[calc(100%-2rem)] max-w-md rounded-[1.3rem] border border-border bg-white/90 p-[2.3rem_2.35rem] shadow-[0_24px_80px_rgba(45,70,55,.07)] max-[760px]:mt-8 max-[760px]:p-[1.65rem_1.35rem]'>
+        <div className='mb-[1.6rem] grid size-[2.8rem] place-items-center rounded-[.9rem] bg-brand font-[Manrope,sans-serif] text-[2.1rem] leading-none font-extrabold tracking-widest text-brand-mark-foreground'>
+          o.
+        </div>
+        <p className='mt-0 mb-[.65rem] text-[.68rem] leading-[1.4] font-bold tracking-[.14em] text-eyebrow'>
+          ACCOUNT SUPPORT
+        </p>
+        <h1 className='m-0 font-[Manrope,sans-serif] text-[2rem] leading-[1.16] font-bold tracking-[-.055em] max-[450px]:text-[1.7rem]'>
+          {title}
+        </h1>
+        <p className='mt-[.65rem] mb-[1.4rem] text-[.87rem] leading-[1.65] text-foreground-muted'>
+          {description}
+        </p>
+        {children}
+        <div className='my-[1.5rem_1rem] flex items-center gap-3 text-[.7rem] text-[#8b9690] before:h-px before:flex-1 before:bg-border after:h-px after:flex-1 after:bg-border'>
+          <span>Need another way?</span>
+        </div>
+        <Link
+          className='mt-1 mr-[.8rem] inline-block text-[.75rem] font-bold text-brand hover:text-brand-hover'
+          href='/resend-verification'
+        >
+          Email verification
+        </Link>
+        <Link
+          className='mt-1 mr-[.8rem] inline-block text-[.75rem] font-bold text-brand hover:text-brand-hover'
+          href='/forgot-password'
+        >
+          Password reset
+        </Link>
+      </section>
+      <footer className='mx-auto my-6 flex items-center justify-center gap-[.65rem] text-[.7rem] text-[#87918a] max-[450px]:text-[.65rem]'>
+        <span>Origin account support</span>
+        <span>·</span>
+        <Link className='text-[#60766a] hover:text-brand-hover' href='/'>
+          Home
+        </Link>
+      </footer>
+    </main>
+  );
+}
+
 export function AuthFlow({ flow, initialToken = "" }: { flow: Flow; initialToken?: string }) {
   const copy = flowCopy[flow];
   const [values, setValues] = useState<Record<string, string>>({ token: initialToken });
@@ -70,21 +134,33 @@ export function AuthFlow({ flow, initialToken = "" }: { flow: Flow; initialToken
     }
   }
 
-  return <main className="auth-page">
-    <header className="auth-header"><Brand /><Link href="/login">Sign in <span aria-hidden="true">↗</span></Link></header>
-    <section className="auth-card">
-      <div className="auth-mark">o.</div><p className="eyebrow">ACCOUNT SUPPORT</p><h1>{copy.title}</h1><p className="auth-copy">{copy.description}</p>
-      {error && <Notice kind="error">{error}</Notice>}
-      {success && <Notice kind="success">{success}</Notice>}
-      <form className="form-stack" onSubmit={submit}>
-        {copy.fields.map((field) => <Field key={field.name} label={field.label} type={field.type || "text"} required={field.required !== false} autoComplete={field.name === "password" ? "new-password" : undefined} value={values[field.name] || ""} onChange={(event) => setValues({ ...values, [field.name]: event.target.value })} error={fieldErrors[field.name]} />)}
-        <Button type="submit" disabled={busy}>{busy ? "Please wait…" : "Continue"} <span aria-hidden="true">↗</span></Button>
+  return (
+    <AuthTailwindShell title={copy.title} description={copy.description}>
+      {error && <Notice kind='error'>{error}</Notice>}
+      {success && <Notice kind='success'>{success}</Notice>}
+      <form className='flex flex-col gap-4' onSubmit={submit}>
+        {copy.fields.map((field) => (
+          <Field
+            key={field.name}
+            label={field.label}
+            type={field.type || 'text'}
+            required={field.required !== false}
+            autoComplete={
+              field.name === 'password' ? 'new-password' : undefined
+            }
+            value={values[field.name] || ''}
+            onChange={(event) =>
+              setValues({ ...values, [field.name]: event.target.value })
+            }
+            error={fieldErrors[field.name]}
+          />
+        ))}
+        <Button className='mt-[.2rem] w-full' type='submit' disabled={busy}>
+          {busy ? 'Please wait…' : 'Continue'} <span aria-hidden='true'>↗</span>
+        </Button>
       </form>
-      <div className="auth-divider"><span>Need another way?</span></div>
-      <a className="auth-small-link" href="/resend-verification">Email verification</a><a className="auth-small-link" href="/forgot-password">Password reset</a>
-    </section>
-    <footer className="auth-footer"><span>Origin account support</span><span>·</span><Link href="/">Home</Link></footer>
-  </main>;
+    </AuthTailwindShell>
+  );
 }
 
 export function ProfileSummary({ user }: { user: { firstName: string; middleName?: string | null; lastName: string; email: string } }) {

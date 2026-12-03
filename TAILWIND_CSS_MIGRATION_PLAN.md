@@ -764,6 +764,58 @@ Acceptance criteria:
 - native form attributes remain intact;
 - no global selector is removed before all consumers pass.
 
+### S2 Batch 1 - `/login` Migration Result
+
+**Status:** Migrated presentation; authentication behavior and shared compatibility CSS preserved.
+
+- [src/app/login/page.tsx](src/app/login/page.tsx) now uses Tailwind utilities for the auth page shell, header, card, mark, heading/copy, form stack, forgot-password link, submit layout, divider, supporting text, small links, and footer.
+- Existing `Brand`, `Field`, `Button`, and `Notice` primitives remain in use. Login behavior, API calls, payloads, cookie/CSRF handling, membership routing, redirect/query handling, expired-session handling, and loading/error state ownership were not changed.
+- Login presentation uses the existing `760px` and `450px` responsive boundaries through Tailwind arbitrary `max-[760px]:` and `max-[450px]:` variants rather than changing to Tailwind default breakpoints.
+- Legacy selectors removed: none. The login presentation no longer owns `.auth-page`, `.auth-header`, `.auth-card`, `.auth-mark`, `.auth-copy`, `.form-stack`, `.auth-inline-link`, `.auth-divider`, `.auth-footnote`, `.auth-small-link`, or `.auth-footer` selectors, but these compatibility rules remain in `globals.css` because registration, account support, verification/account shells, and/or other raw markup still consume them.
+- Retained auth compatibility dependencies: `.auth-*`, `.public-header`, `.form-stack`, `.eyebrow`, shared primitive compatibility rules (`.field`, `.button`, `.notice`), and the auth radial background group. Login does not require new design tokens; it uses existing `brand`, `foreground-muted`, and Origin surface/theme values.
+- Remaining login compatibility dependencies: none specific to the route beyond the shared auth and primitive selectors listed above. `/login` is migrated, while the authentication surface as a whole is not migrated.
+
+### S2 Batch 2 - `/register-company` Migration Result
+
+**Status:** Migrated presentation; registration behavior and shared compatibility CSS preserved.
+
+- [src/app/register-company/page.tsx](src/app/register-company/page.tsx) now uses Tailwind utilities for the auth page shell, header, card, mark, eyebrow, heading/copy, form stack, submit layout, footnote, divider, sign-in link, and footer.
+- Existing `Brand`, `Field`, `Button`, and `Notice` primitives remain in use. Registration state, native field attributes, company-name validation, API request payload, success/error rendering, busy and disabled states, and navigation behavior were not changed.
+- Registration presentation uses the existing `760px` and `450px` responsive boundaries through Tailwind arbitrary `max-[760px]:` and `max-[450px]:` variants rather than changing to Tailwind default breakpoints.
+- Legacy selectors removed: none. The registration presentation no longer owns `.auth-page`, `.auth-header`, `.auth-card`, `.auth-mark`, `.auth-copy`, `.form-stack`, `.auth-footnote`, `.auth-divider`, `.auth-small-link`, or `.auth-footer`, but these compatibility rules remain in `globals.css` because login support, account support, and other unmigrated auth markup still consume them.
+- Retained auth compatibility dependencies: `.auth-*`, `.public-header`, `.form-stack`, `.eyebrow`, and shared primitive compatibility rules (`.field`, `.button`, `.notice`). `/register-company` is migrated, while the authentication surface as a whole remains unmigrated.
+
+### S2 Batch 3 - `/forgot-password` Migration Result
+
+**Status:** Migrated presentation for the forgot-password variant of `AuthFlow`; password recovery behavior and compatibility CSS for other auth flows preserved.
+
+- [src/components/auth-flow.tsx](src/components/auth-flow.tsx) now selects Tailwind presentation utilities when `flow === "forgot-password"`, matching the login and registration shell, card, mark, eyebrow, heading, copy, form, divider, links, and footer while leaving legacy presentation active for other `AuthFlow` variants.
+- Existing `Brand`, `Field`, `Button`, and `Notice` primitives remain in use. Forgot-password endpoint, POST payload, busy state, field errors, success/error notices, and navigation behavior were not changed.
+- The migration preserves the existing `760px` and `450px` responsive boundaries through Tailwind arbitrary `max-[760px]:` and `max-[450px]:` variants.
+- Legacy selectors removed: none. Shared auth compatibility selectors remain for the reset, verification, invitation, chooser, and account routes that still depend on them.
+- Brand hover interactions use the existing derived `text-brand-hover` semantic utility; no forgot-password brand hover hardcode was introduced.
+
+### S2 Batch 4 - `/reset-password` Migration Result
+
+**Status:** Migrated presentation through a shared Tailwind auth shell reused by forgot-password and reset-password; reset workflow behavior preserved and legacy auth-flow variants unchanged.
+
+- [src/components/auth-flow.tsx](src/components/auth-flow.tsx) now exports no additional business abstraction; it contains a focused `AuthTailwindShell` for the two password recovery routes, with workflow content and forms remaining in `AuthFlow`.
+- `/forgot-password` and `/reset-password` share the Tailwind page shell, header, card, mark, account-support eyebrow, heading, copy, form spacing, notices, divider, support links, footer, and derived `text-brand-hover` utility.
+- `/reset-password` continues to receive `initialToken` from `useSearchParams()`, initialize the reset-token field with it, POST `{ token, password }` to `/auth/reset-password`, preserve busy/error/field-error/success states, and redirect to `/login` after 1200 ms.
+- Legacy presentation remains active for verification, resend-verification, and invitation acceptance. Shared auth compatibility CSS remains retained for those routes.
+- Legacy selectors removed: none.
+
+### S2 Batch 5 - Remaining `AuthFlow` Routes
+
+**Status:** All five `AuthFlow` variants now use `AuthTailwindShell`; the legacy `AuthFlow` presentation branch has been removed.
+
+- Migrated routes: `/forgot-password`, `/reset-password`, `/verify-email`, `/resend-verification`, and `/invitations/accept`.
+- The shared shell uses Tailwind utilities and semantic theme tokens, including derived `text-brand-hover`; internal support links use Next.js `Link`.
+- Reset and invitation token extraction remains in their route entry points and passes `initialToken` to `AuthFlow`. Verify-email and resend-verification remain without a route-derived token.
+- Existing endpoints, POST payloads, field state, validation, field-error mapping, success messages, busy/disabled states, and redirect timing are unchanged.
+- Legacy auth presentation removed from `AuthFlow`: `.auth-page`, `.auth-header`, `.auth-card`, `.auth-mark`, `.auth-copy`, `.auth-divider`, `.auth-small-link`, and `.auth-footer` no longer have live `AuthFlow` consumers.
+- Source-verifiable CSS cleanup: removed the unused auth-shell declarations and their 760px/450px compatibility overrides. Retained `.auth-page` as compatibility for chooser loading/fallback surfaces, `.public-header` for verification/account/chooser headers, and `.form-stack` for the portal action form. Legacy `.auth-*` rules not verified as unused remain under compatibility review rather than broad cleanup.
+
 ### Phase 5: Migrate auth and account pages
 
 Recommended route order:
