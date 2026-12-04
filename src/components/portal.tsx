@@ -459,6 +459,7 @@ export function Portal({ mode, section: requestedSection, initialCompanyId = "",
       <div className="sidebar-bottom">
         <div className="sidebar-user"><span className="user-avatar">{user.firstName.slice(0, 1)}{user.lastName.slice(0, 1)}</span><span><b>{userName(user)}</b><small>{role.replaceAll("_", " ")}</small></span></div>
         <Link className="sidebar-link" href="/account">Account settings <span>↗</span></Link>
+        {mode === "platform" && ["SUPER_ADMIN", "PLATFORM_ADMIN"].includes(role) && <a className="sidebar-link" href="/api/v1/platform-admin/queues">BullMQ queues <span>↗</span></a>}
         {mode === "company" && platformMembership && <Link className="sidebar-link" href="/platform">Platform administration <span>↗</span></Link>}
         {memberships.length > 0 && mode === "platform" && <Link className="sidebar-link" href="/workspace">Company workspace <span>↗</span></Link>}
         <button className="sidebar-link logout-link" onClick={() => {

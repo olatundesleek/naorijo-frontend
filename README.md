@@ -9,7 +9,7 @@ Responsive Next.js and TypeScript frontend for the Origin product-verification p
 3. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_API_BASE_URL`.
 4. Start the development server with `npm run dev`.
 
-The default API base is `/api/v1`, so the frontend expects the API to be available from the same origin. For a separate API origin, set `NEXT_PUBLIC_API_BASE_URL` to its `/api/v1` URL and configure the API for credentialed CORS requests from the frontend origin. The server must issue the session cookie with appropriate `HttpOnly`, `Secure`, and `SameSite` attributes.
+The default API base is `/api/v1`; Next.js proxies those requests to `BACKEND_API_ORIGIN` (default `http://localhost:4000`). Set `BACKEND_API_ORIGIN` to the backend origin in local and deployed environments. The server must issue the session cookie with appropriate `HttpOnly`, `Secure`, and `SameSite` attributes.
 
 ## Checks
 
@@ -34,6 +34,7 @@ The default API base is `/api/v1`, so the frontend expects the API to be availab
 - `/verify` and `/verify/[publicToken]` public product verification
 - `/workspace` and `/workspace/[section]` company areas
 - `/platform` and `/platform/[section]` platform administration; `/platform/companies/new` is platform-authorized company onboarding
+- `/api/v1/platform-admin/queues` Bull Board queue dashboard; accessible from the platform sidebar to Platform Admin and Super Admin
 - `/account` account summary and logout-all
 
 Public user registration is intentionally not offered. Public company registration submits only `companyName`; the platform-authorized onboarding page remains available to create a company and its first Admin.
