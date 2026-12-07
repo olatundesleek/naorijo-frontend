@@ -3,7 +3,12 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { apiRequest, ApiError, errorMessage, setCsrfToken, setUnauthorizedHandler, unwrapData } from "@/lib/api";
-import { normalizeLoginUser, type LoginResponse } from "@/lib/auth";
+import {
+  normalizeAuthUser,
+  normalizeLoginUser,
+  type AuthResponse,
+  type LoginResponse,
+} from '@/lib/auth';
 import { displayFullName } from "@/lib/permissions";
 
 export type Membership = {
@@ -59,9 +64,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const refresh = useCallback(async () => {
     try {
       const response = await apiRequest<unknown>("/auth/me");
-      const session = unwrapData<CurrentUser & { user?: CurrentUser; csrfToken?: string }>(response);
+      const session =
+        unwrapData<AuthResponse<CurrentUser, Membership, PlatformMembership>>(
+          response,
+        );
       if (session.csrfToken) setCsrfToken(session.csrfToken);
-      const current = session.user || session;
+      const current = normalizeAuthUser(session);
       setUser(current);
       setAuthError("");
       return current;

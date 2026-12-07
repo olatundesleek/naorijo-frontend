@@ -1,39 +1,83 @@
-"use client";
+'use client';
 
-import { FormEvent, useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
-import Link from "next/link";
-import { Brand, Button, Field, Notice } from "@/components/primitives";
-import { useAuth, getCompanyMemberships, getPlatformMembership } from "@/components/auth-provider";
-import { errorMessage } from "@/lib/api";
+import { FormEvent, useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { Brand, Button, Field, Notice } from '@/components/primitives';
+import { apiRequest, errorMessage, setCsrfToken, unwrapData } from '@/lib/api';
+import {
+  normalizeAuthUser,
+  normalizeLoginUser,
+  type AuthResponse,
+  type LoginResponse,
+} from '@/lib/auth';
+
+type LoginMembership = { role: string; status?: string };
+type LoginPlatformMembership = { role: string; status?: string };
+type LoginUser = {
+  memberships?: LoginMembership[];
+  companyMemberships?: LoginMembership[];
+  platformMembership?: LoginPlatformMembership | null;
+  platformMember?: LoginPlatformMembership | null;
+};
+
+async function loadCurrentUser() {
+  const session = unwrapData<
+    AuthResponse<LoginUser, LoginMembership, LoginPlatformMembership>
+  >(await apiRequest<unknown>('/auth/me'));
+  if (session.csrfToken) setCsrfToken(session.csrfToken);
+  return normalizeAuthUser(session);
+}
 
 export default function LoginPage() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
-  const { login, authError } = useAuth();
   const router = useRouter();
   const [expired, setExpired] = useState(false);
 
   useEffect(() => {
-    setExpired(new URLSearchParams(window.location.search).get("expired") === "1");
+    setExpired(
+      new URLSearchParams(window.location.search).get('expired') === '1',
+    );
   }, []);
 
   async function submit(event: FormEvent) {
     event.preventDefault();
-    setError("");
+    setError('');
     setBusy(true);
     try {
-      const user = await login(email, password);
-      const companies = getCompanyMemberships(user);
-      const platform = getPlatformMembership(user);
-      console.log("user", user);
-      console.log("platform", platform, "companies", companies);
-      if (platform && companies.length) router.replace("/choose-workspace");
-      else if (platform) router.replace("/platform");
-      else if (companies.length) router.replace("/workspace");
-      else setError("This account doesn’t have an active workspace yet. Contact your organization’s administrator.");
+      const result = unwrapData<
+        LoginResponse<LoginUser, LoginMembership, LoginPlatformMembership>
+      >(
+        await apiRequest<unknown>('/auth/login', {
+          method: 'POST',
+          body: JSON.stringify({ email, password }),
+        }),
+      );
+      if (result.csrfToken) setCsrfToken(result.csrfToken);
+      const user = normalizeLoginUser(result) || (await loadCurrentUser());
+      const companies = (
+        user.companyMemberships ||
+        user.memberships ||
+        []
+      ).filter(
+        (membership) => !membership.status || membership.status === 'ACTIVE',
+      );
+      const platformMembership = user.platformMembership || user.platformMember;
+      const platform =
+        platformMembership &&
+        (!platformMembership.status || platformMembership.status === 'ACTIVE')
+          ? platformMembership
+          : null;
+      if (platform && companies.length) router.replace('/choose-workspace');
+      else if (platform) router.replace('/platform');
+      else if (companies.length) router.replace('/workspace');
+      else
+        setError(
+          'This account doesn’t have an active workspace yet. Contact your organization’s administrator.',
+        );
     } catch (reason) {
       setError(errorMessage(reason));
     } finally {
@@ -73,7 +117,6 @@ export default function LoginPage() {
             Your session ended. Sign in again to continue.
           </Notice>
         )}
-        {authError && <Notice kind='error'>{authError}</Notice>}
         {error && <Notice kind='error'>{error}</Notice>}
         <form onSubmit={submit} className='flex flex-col gap-4'>
           <Field
