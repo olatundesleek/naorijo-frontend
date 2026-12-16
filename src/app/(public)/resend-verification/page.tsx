@@ -1,2 +1,4 @@
-import { AuthFlow } from "@/components/auth-flow";
-export default function Page() { return <AuthFlow flow="resend-verification" />; }
+import { AuthFlow } from '@/features/auth/components/auth-flow';
+export default function Page() {
+  return <AuthFlow flow='resend-verification' />;
+}

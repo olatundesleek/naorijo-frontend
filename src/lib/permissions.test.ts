@@ -1,10 +1,17 @@
 import { describe, expect, it } from "vitest";
 import {
-  assignablePlatformRoles, canAccessCompanySection, canAccessPlatformSection, companyActions,
-  displayFullName,
-} from "./permissions";
-import { createUserPayload } from "./payloads";
-import { companyRegistrationPayload } from "./company-registration";
+  canAccessCompanySection,
+  companyActions,
+} from '@/features/company-dashboard/permissions';
+import {
+  assignablePlatformRoles,
+  canAccessPlatformSection,
+} from '@/features/platform-dashboard/permissions';
+import { displayFullName } from '@/features/auth/normalize';
+import {
+  companyRegistrationPayload,
+  createUserPayload,
+} from '@/features/company-registration/api';
 
 describe("role-aware access", () => {
   it("limits company member and billing management to company admins", () => {

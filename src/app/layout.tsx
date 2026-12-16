@@ -1,8 +1,12 @@
 import type { Metadata } from 'next';
+import { QueryProvider } from '@/providers/query-provider';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Origin — Know what’s real',
+  title: {
+    default: `Origin — Know what’s real`,
+    template: `%s | Origin — Know what’s real`,
+  },
   description:
     'Product verification and traceability for brands and the people who trust them.',
 };
@@ -12,7 +16,9 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang='en' data-scroll-behavior='smooth'>
-      <body>{children}</body>
+      <body>
+        <QueryProvider>{children}</QueryProvider>
+      </body>
     </html>
   );
 }

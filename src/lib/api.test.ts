@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { apiRequest, setCsrfToken, setUnauthorizedHandler } from "./api";
-import { companyRegistrationPayload } from "./company-registration";
+import { companyRegistrationPayload } from '@/features/company-registration/api';
 
 afterEach(() => {
   vi.restoreAllMocks();

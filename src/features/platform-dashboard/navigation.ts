@@ -1,4 +1,4 @@
-import { DashboardNavigationGroup } from '@/lib/constants';
+import type { DashboardNavigationGroup } from '@/features/dashboard/navigation-types';
 import {
   LuBuilding2,
   LuClipboardList,
@@ -8,7 +8,7 @@ import {
   LuUsers,
 } from 'react-icons/lu';
 
-const basePath = '/dashboard-preview/platform';
+const basePath = '/platform';
 
 export const platformNavigation: DashboardNavigationGroup[] = [
   {

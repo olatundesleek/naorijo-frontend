@@ -1,5 +1,5 @@
-import { Portal } from "@/components/portal";
+import { OnboardingPage } from '@/features/platform-dashboard/pages/onboarding';
 
-export default function RegisterCompanyPage() {
-  return <Portal mode="platform" section="onboard" />;
+export default function NewCompanyPage() {
+  return <OnboardingPage />;
 }

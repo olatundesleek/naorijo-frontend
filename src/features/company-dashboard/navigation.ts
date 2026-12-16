@@ -1,4 +1,4 @@
-import { DashboardNavigationGroup } from '@/lib/constants';
+import type { DashboardNavigationGroup } from '@/features/dashboard/navigation-types';
 
 import {
   LuCreditCard,
@@ -11,7 +11,7 @@ import {
   LuUsers,
 } from 'react-icons/lu';
 
-const basePath = '/dashboard-preview/company';
+const basePath = '/workspace';
 
 export const companyNavigation: DashboardNavigationGroup[] = [
   {

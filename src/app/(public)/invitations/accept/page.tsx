@@ -1,7 +1,7 @@
 "use client";
 import { useSearchParams } from "next/navigation";
 import { Suspense } from "react";
-import { AuthFlow } from "@/components/auth-flow";
+import { AuthFlow } from '@/features/auth/components/auth-flow';
 function AcceptPage() {
   const params = useSearchParams();
   return <AuthFlow flow="accept-invitation" initialToken={params.get("token") || ""} />;

@@ -1,4 +1,4 @@
-import { AuthProvider } from '@/components/auth-provider';
+import { AuthProvider } from '@/providers/auth-provider';
 
 export default function AuthenticatedLayout({
   children,

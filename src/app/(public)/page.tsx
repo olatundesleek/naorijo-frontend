@@ -1,11 +1,27 @@
-import { Brand } from "@/components/primitives";
-import Link from "next/link";
+import { Brand } from '@/components/ui';
+import Link from 'next/link';
 
 const features = [
-  { number: "01", title: "One clear source of truth", text: "Keep products, production batches, and verification activity together in one considered workspace." },
-  { number: "02", title: "Every code has a story", text: "Generate verification items for a batch and follow their journey when customers check a product." },
-  { number: "03", title: "Access with intention", text: "Give teams the right level of access with company roles designed for the work they do." },
-  { number: "04", title: "Policies that fit", text: "Set how repeated or blocked code use should be handled, then adjust as your needs change." },
+  {
+    number: '01',
+    title: 'One clear source of truth',
+    text: 'Keep products, production batches, and verification activity together in one considered workspace.',
+  },
+  {
+    number: '02',
+    title: 'Every code has a story',
+    text: 'Generate verification items for a batch and follow their journey when customers check a product.',
+  },
+  {
+    number: '03',
+    title: 'Access with intention',
+    text: 'Give teams the right level of access with company roles designed for the work they do.',
+  },
+  {
+    number: '04',
+    title: 'Policies that fit',
+    text: 'Set how repeated or blocked code use should be handled, then adjust as your needs change.',
+  },
 ];
 
 export default function HomePage() {

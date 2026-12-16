@@ -1,5 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { normalizeAuthUser, normalizeLoginUser } from './auth';
+import {
+  normalizeAuthUser,
+  normalizeLoginUser,
+} from '@/features/auth/normalize';
 
 describe("login response normalization", () => {
   it("preserves platform membership returned beside the nested user", () => {
