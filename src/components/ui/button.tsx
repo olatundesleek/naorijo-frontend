@@ -6,7 +6,7 @@ const buttonVariants = {
   primary:
     'border-transparent bg-brand text-white hover:enabled:bg-brand-hover',
   secondary:
-    'border-button-secondary-border bg-white/82 text-foreground hover:enabled:border-button-secondary-hover-border hover:enabled:bg-button-secondary-hover-background contrast-more:border-field-border-contrast',
+    'border-button-secondary-border bg-surface text-foreground hover:enabled:border-button-secondary-hover-border hover:enabled:bg-button-secondary-hover-background contrast-more:border-field-border-contrast',
   quiet: 'border-transparent bg-transparent text-brand',
   danger:
     'border-transparent bg-danger text-white hover:enabled:bg-button-danger-hover',

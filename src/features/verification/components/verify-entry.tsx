@@ -2,8 +2,10 @@
 
 import { FormEvent, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import Link from 'next/link';
-import { Brand } from '@/components/ui';
+import { FiArrowRight, FiInfo, FiLock } from 'react-icons/fi';
+import { BrandMark, Button, Field } from '@/components/ui';
+import PublicHeader from '@/components/marketing/PublicHeader';
+import { SectionEyebrow, TrustSeal } from '@/components/marketing/ui';
 
 export function VerifyEntry() {
   const [token, setToken] = useState('');
@@ -14,52 +16,85 @@ export function VerifyEntry() {
     if (clean) router.push(`/verify/${encodeURIComponent(clean)}`);
   }
   return (
-    <main className='min-h-screen bg-[radial-gradient(ellipse_at_50%_20%,#edf3eb_0,#f8faf6_38%,#fbfcf9_75%)]'>
-      <header className='public-header'>
-        <Brand />
-        <Link className='text-link' href='/'>
-          Back to Origin <span aria-hidden='true'>↗</span>
-        </Link>
-      </header>
-      <section className='mx-auto my-16 w-[min(calc(100%-2rem),39rem)] rounded-[1.35rem] border border-[#e4eae4] bg-[rgba(255,255,255,.9)] p-[clamp(1.5rem,5vw,3rem)] shadow-card max-[761px]:my-8'>
-        <div className='mb-6 grid size-[3.3rem] place-items-center rounded-2xl bg-[#e9f2e7] text-[1.55rem] text-[#2b644f]'>
-          ⌗
+    <main className='relative isolate min-h-screen overflow-hidden bg-background text-foreground'>
+      <div
+        aria-hidden='true'
+        className='bg-tech-grid pointer-events-none absolute inset-0 -z-10 opacity-40'
+      />
+      <PublicHeader />
+      <section className='mx-auto grid w-full max-w-6xl gap-9 px-4 py-10 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,.9fr)_minmax(24rem,1.1fr)] lg:items-center lg:gap-16 lg:px-8 lg:py-20'>
+        <div className='grid content-start gap-5'>
+          <SectionEyebrow>Product verification</SectionEyebrow>
+          <h1 className='max-w-[14ch] text-balance text-4xl leading-[1.08] font-semibold tracking-tight sm:text-5xl'>
+            Check the identity behind your product.
+          </h1>
+          <p className='max-w-[48ch] text-base leading-7 text-foreground-muted'>
+            Enter the verification token from your product link. We&rsquo;ll
+            check the record provided by its company and show you the result.
+          </p>
+          <div className='mt-2 grid gap-4 border-t border-border pt-5 sm:grid-cols-2'>
+            <div className='flex items-start gap-3'>
+              <span className='grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft/40 text-brand'>
+                <FiLock aria-hidden='true' />
+              </span>
+              <p className='m-0 text-sm leading-6 text-foreground-muted'>
+                Your entered token is used to open its verification record.
+              </p>
+            </div>
+            <div className='flex items-start gap-3'>
+              <span className='grid size-9 shrink-0 place-items-center rounded-lg bg-brand-soft/40 text-brand'>
+                <TrustSeal variant='verified' className='size-6' />
+              </span>
+              <p className='m-0 text-sm leading-6 text-foreground-muted'>
+                Results reflect available information, not a guarantee of
+                product safety.
+              </p>
+            </div>
+          </div>
         </div>
-        <p className='eyebrow'>A QUICK CHECK, A CLEAR ANSWER</p>
-        <h1 className='m-0 font-[Manrope,sans-serif] text-[clamp(2rem,5vw,2.8rem)] leading-[1.1] font-bold tracking-[-.06em]'>
-          Verify a product
-        </h1>
-        <p className='text-[.9rem] leading-[1.7] text-[#65736d]'>
-          Open the verification link or QR code on your product to check its
-          status. The product&quote;s public verification link contains the
-          token needed to open the correct page.
-        </p>
-        <form
-          className='my-[1.6rem] flex items-end gap-3 max-[761px]:flex-col max-[761px]:items-stretch'
-          onSubmit={submit}
-        >
-          <label className='field'>
-            <span>Product verification token</span>
-            <input
-              aria-label='Product verification token'
+
+        <div className='rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-8'>
+          <div className='mb-6 flex items-start gap-3'>
+            <BrandMark
+              className='size-10 shrink-0 rounded-xl'
+              iconClassName='size-6'
+            />
+            <div>
+              <p className='m-0 text-xs font-semibold uppercase tracking-wider text-eyebrow'>
+                Start a check
+              </p>
+              <h2 className='mt-1 text-xl font-semibold'>Enter your token</h2>
+            </div>
+          </div>
+
+          <form className='grid gap-5' onSubmit={submit}>
+            <Field
+              label='Product verification token'
               value={token}
               onChange={(event) => setToken(event.target.value)}
               autoComplete='off'
+              autoCapitalize='none'
+              spellCheck={false}
               required
-              placeholder='Enter the token from your product link'
+              placeholder='Paste the token from your product link'
+              className='font-mono'
             />
-          </label>
-          <button
-            className='button button-primary max-[761px]:w-full'
-            type='submit'
-          >
-            Continue <span aria-hidden='true'>↗</span>
-          </button>
-        </form>
-        <p className='border-t border-line pt-[1.2rem] text-[.73rem] text-[#849089]'>
-          The result reflects the information available to Origin and does not
-          replace a company&quote;s quality or safety checks.
-        </p>
+            <Button className='w-full' type='submit' disabled={!token.trim()}>
+              Check product <FiArrowRight aria-hidden='true' />
+            </Button>
+          </form>
+
+          <div className='mt-6 flex items-start gap-2.5 border-t border-border pt-4 text-sm leading-6 text-foreground-muted'>
+            <FiInfo
+              className='mt-1 size-4 shrink-0 text-brand'
+              aria-hidden='true'
+            />
+            <p className='m-0'>
+              A verification result is based on records supplied by the product
+              company. It does not replace independent quality or safety checks.
+            </p>
+          </div>
+        </div>
       </section>
     </main>
   );

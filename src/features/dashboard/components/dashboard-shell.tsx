@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
+import { usePathname, useSearchParams } from 'next/navigation';
 import { useEffect, useState, type ReactNode } from 'react';
 import { LuChevronRight, LuMenu, LuX } from 'react-icons/lu';
 import { companyNavigation } from '@/features/company-dashboard/navigation';
@@ -22,6 +22,7 @@ const identityLabels = {
 
 export function DashboardShell({ identity, children }: DashboardShellProps) {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const { logout } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const isPlatform = identity === 'platform';
@@ -29,6 +30,9 @@ export function DashboardShell({ identity, children }: DashboardShellProps) {
     ? platformNavigation
     : companyNavigation;
   const basePath = isPlatform ? '/platform' : '/workspace';
+  const companyId = isPlatform ? '' : searchParams.get('company') || '';
+  const navigationHref = (href: string) =>
+    companyId ? `${href}?company=${encodeURIComponent(companyId)}` : href;
   const activeItem = navigation
     .flatMap((group) => group.items)
     .find(
@@ -104,7 +108,7 @@ export function DashboardShell({ identity, children }: DashboardShellProps) {
                 return (
                   <li key={item.href}>
                     <Link
-                      href={item.href}
+                      href={navigationHref(item.href)}
                       onClick={() => setMobileOpen(false)}
                       aria-current={isActive ? 'page' : undefined}
                       className={`flex min-h-10 items-center gap-3 rounded-lg px-2.5 text-[.8rem] font-semibold transition-colors ${isActive ? (isPlatform ? 'bg-[#e7e6f4] text-[#494772]' : 'bg-[#e5efe5] text-[#164b3d]') : 'text-[#68766f] hover:bg-white/75 hover:text-[#263f36]'}`}

@@ -1,4 +1,4 @@
-export { Brand } from './brand';
+export { Brand, BrandMark } from './brand';
 export { Button } from './button';
 export { Field, SelectField } from './field';
 export { Notice } from './notice';
