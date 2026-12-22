@@ -9,16 +9,23 @@ import {
 
 const companyLinks = companyNavigation.flatMap((group) => group.items);
 
-function LinkGrid({ labels }: { labels: string[] }) {
+function LinkGrid({
+  labels,
+  companyId,
+}: {
+  labels: string[];
+  companyId: string;
+}) {
   const items = companyLinks.filter((item) => labels.includes(item.label));
   return (
     <div className='grid gap-2 sm:grid-cols-2'>
       {items.map((item) => {
         const Icon = item.icon;
+        const href = `${item.href}?company=${encodeURIComponent(companyId)}`;
         return (
           <Link
             key={item.href}
-            href={item.href}
+            href={href}
             className='group flex min-h-[4.1rem] items-center gap-3 rounded-lg border border-border bg-white px-3.5 py-3 transition-colors hover:border-[#bfd3c2] hover:bg-[#fbfdf9]'
           >
             <span className='grid size-8 shrink-0 place-items-center rounded-lg bg-[#edf4eb] text-[#165b4c]'>
@@ -39,7 +46,7 @@ function LinkGrid({ labels }: { labels: string[] }) {
   );
 }
 
-export function CompanyOverviewPage() {
+export function CompanyOverviewPage({ companyId }: { companyId: string }) {
   return (
     <>
       <PageIntro
@@ -83,7 +90,10 @@ export function CompanyOverviewPage() {
             description='Move directly to a core area.'
           >
             <div className='p-4'>
-              <LinkGrid labels={['Products', 'Batches', 'Items', 'Exports']} />
+              <LinkGrid
+                labels={['Products', 'Batches', 'Items', 'Exports']}
+                companyId={companyId}
+              />
             </div>
           </PreviewPanel>
           <div className='rounded-xl border border-[#e1e9e2] bg-white px-5 py-4'>

@@ -1,23 +1,39 @@
 'use client';
 
 import Link from 'next/link';
+import { cn, Seal } from '@/components/marketing/ui';
+
+export function BrandMark({
+  className,
+  iconClassName,
+}: {
+  className?: string;
+  iconClassName?: string;
+}) {
+  return (
+    <span
+      className={cn(
+        'grid size-8 place-items-center rounded-lg bg-brand text-brand-mark-foreground',
+        className,
+      )}
+      aria-hidden='true'
+    >
+      <Seal className={cn('size-5', iconClassName)} />
+    </span>
+  );
+}
 
 export function Brand({ compact = false }: { compact?: boolean }) {
   return (
     <Link
-      className='brand inline-flex items-center gap-[.55rem] font-[Manrope,sans-serif] text-[1.5rem] leading-none font-extrabold tracking-[-.08em]'
+      className='inline-flex shrink-0 items-center gap-2.5 text-lg font-semibold tracking-tight text-foreground'
       href='/'
-      aria-label='Origin home'
+      aria-label='Naorijo home'
     >
-      <span
-        className='brand-mark grid size-8 place-items-center rounded-[.7rem] bg-brand pr-[.1rem] pb-1 text-[1.72rem] leading-none font-extrabold tracking-widest text-brand-mark-foreground'
-        aria-hidden='true'
-      >
-        o
-      </span>
+      <BrandMark />
       {!compact && (
         <span>
-          origin<span className='brand-period text-brand-period'>.</span>
+          NAORIJO<span className='text-brand-period'>.</span>
         </span>
       )}
     </Link>

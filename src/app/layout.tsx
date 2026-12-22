@@ -4,8 +4,8 @@ import './globals.css';
 
 export const metadata: Metadata = {
   title: {
-    default: `Origin — Know what’s real`,
-    template: `%s | Origin — Know what’s real`,
+    default: `Naorijo — Know what’s real`,
+    template: `%s | Naorijo — Know what’s real`,
   },
   description:
     'Product verification and traceability for brands and the people who trust them.',

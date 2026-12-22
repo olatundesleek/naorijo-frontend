@@ -1,11 +1,13 @@
 'use client';
 
 import { FormEvent, useEffect, useState } from 'react';
-import Link from 'next/link';
 import { errorMessage } from '@/lib/http/errors';
 import { getPublicVerification, submitPublicVerification } from '../api';
 import type { VerificationResult } from '../types';
-import { Brand, Button, Field, Loading, Notice } from '@/components/ui';
+import { BrandMark, Button, Field, Loading, Notice } from '@/components/ui';
+import PublicHeader from '@/components/marketing/PublicHeader';
+import { SectionEyebrow, cn } from '@/components/marketing/ui';
+import { FiAlertCircle, FiCheckCircle, FiInfo } from 'react-icons/fi';
 
 function statusPresentation(result: VerificationResult) {
   const status = String(result.status || result.result || '').toLowerCase();
@@ -35,10 +37,13 @@ function statusPresentation(result: VerificationResult) {
 }
 
 const resultClasses = {
-  success: 'border-[#c9e6d2] bg-[#eff8f0] text-[#245838]',
-  error: 'border-[#f0d1cf] bg-[#fff3f1] text-[#813c38]',
-  warning: 'border-[#ead9a8] bg-[#fff9e9] text-[#765920]',
-  info: 'border-[#d8e6e2] bg-[#f1f7f5] text-[#2b5149]',
+  success:
+    'border-notice-success-border bg-notice-success-background text-notice-success-text',
+  error:
+    'border-notice-error-border bg-notice-error-background text-notice-error-text',
+  warning:
+    'border-notice-warning-border bg-notice-warning-background text-notice-warning-text',
+  info: 'border-notice-info-border bg-notice-info-background text-notice-info-text',
 } as const;
 
 export function VerificationForm({ publicToken }: { publicToken: string }) {
@@ -83,125 +88,163 @@ export function VerificationForm({ publicToken }: { publicToken: string }) {
     }
   }
 
+  const presentation = result ? statusPresentation(result) : null;
+
   return (
-    <main className='min-h-screen bg-[radial-gradient(ellipse_at_50%_20%,#edf3eb_0%,#f8faf6_38%,#fbfcf9_75%)]'>
-      <header className='public-header'>
-        <Brand />
-        <Link className='text-link' href='/'>
-          Back to Origin <span aria-hidden='true'>↗</span>
-        </Link>
-      </header>
-      <section className='mx-auto my-16 w-[min(100%-2rem,39rem)] rounded-[1.35rem] border border-[#e4eae4] bg-white/90 p-[clamp(1.5rem,5vw,3rem)] shadow-card max-[761px]:my-8'>
-        <div className='mb-6 grid size-[3.3rem] place-items-center rounded-2xl bg-[#e9f2e7] text-[1.55rem] text-[#2b644f]'>
-          ⌗
-        </div>
-        <p className='eyebrow'>A QUICK CHECK, A CLEAR ANSWER</p>
-        <h1 className='m-0 font-[Manrope,sans-serif] text-[clamp(2rem,5vw,2.8rem)] leading-[1.1] font-bold tracking-[-.06em]'>
-          Verify a product
-        </h1>
-        <p className='text-[.9rem] leading-[1.7] text-[#65736d]'>
-          Enter the code printed with your product. It is sent securely for this
-          check only and is not stored in this browser.
-        </p>
-        {loading ? (
-          <Loading label='Preparing verification' />
-        ) : (
-          error && (
+    <main className='relative isolate min-h-screen overflow-hidden bg-background text-foreground'>
+      <div
+        aria-hidden='true'
+        className='bg-tech-grid pointer-events-none absolute inset-0 -z-10 opacity-40'
+      />
+      <PublicHeader />
+      <section className='mx-auto grid w-full max-w-6xl gap-6 px-4 py-8 sm:px-6 sm:py-12 lg:grid-cols-[minmax(20rem,.82fr)_minmax(0,1.18fr)] lg:items-start lg:gap-8 lg:px-8 lg:py-16'>
+        <div className='rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-8'>
+          <div className='mb-6 flex items-start gap-3'>
+            <BrandMark
+              className='size-10 shrink-0 rounded-xl'
+              iconClassName='size-6'
+            />
+            <div>
+              <SectionEyebrow>Secure product check</SectionEyebrow>
+              <h1 className='mt-2 text-2xl leading-tight font-semibold'>
+                Verify this item
+              </h1>
+            </div>
+          </div>
+          <p className='mb-6 text-sm leading-6 text-foreground-muted'>
+            Enter the code printed with your product. It is sent for this check
+            only and is not stored in this browser.
+          </p>
+
+          {loading && <Loading label='Preparing verification' />}
+          {error && (
             <Notice kind='warning'>
               {error} You can still try submitting a code if the page is
               available.
             </Notice>
-          )
-        )}
-        {result &&
-          (() => {
-            const presentation = statusPresentation(result);
-            return (
-              <div
-                className={`my-[1.4rem] flex gap-[.9rem] rounded-[.9rem] border border-solid p-[1.2rem] max-[451px]:p-[.9rem] ${resultClasses[presentation.kind]}`}
-              >
-                <span className='grid size-8 shrink-0 place-items-center rounded-full bg-white/70 font-extrabold'>
-                  {presentation.kind === 'success' ? '✓' : '!'}
+          )}
+
+          <form onSubmit={submit} className='mt-6 grid gap-4'>
+            <Field
+              label='Verification code'
+              autoComplete='off'
+              autoCapitalize='characters'
+              spellCheck={false}
+              required
+              value={code}
+              onChange={(event) => setCode(event.target.value)}
+              hint='The code is cleared from the field as soon as you submit.'
+              className='font-mono uppercase'
+            />
+            <Button className='w-full' type='submit' disabled={busy || loading}>
+              {busy ? 'Checking…' : 'Check code'}
+              <FiCheckCircle aria-hidden='true' />
+            </Button>
+          </form>
+
+          <div className='mt-6 flex items-start gap-2.5 border-t border-border pt-4 text-xs leading-5 text-foreground-muted'>
+            <FiInfo
+              className='mt-0.5 size-4 shrink-0 text-brand'
+              aria-hidden='true'
+            />
+            <p className='m-0'>
+              A result is based on information provided by the product company;
+              it is not a substitute for independent quality or safety checks.
+            </p>
+          </div>
+        </div>
+
+        <section
+          aria-live='polite'
+          aria-labelledby='verification-result-heading'
+          className={cn(
+            'min-h-64 rounded-2xl border bg-surface p-5 shadow-card transition-colors sm:p-7',
+            presentation ? resultClasses[presentation.kind] : 'border-border',
+          )}
+        >
+          {presentation && result ? (
+            <>
+              <div className='flex items-start gap-3'>
+                <span className='mt-0.5 grid size-10 shrink-0 place-items-center rounded-full bg-surface/70'>
+                  {presentation.kind === 'success' ? (
+                    <FiCheckCircle aria-hidden='true' className='size-5' />
+                  ) : presentation.kind === 'info' ? (
+                    <FiInfo aria-hidden='true' className='size-5' />
+                  ) : (
+                    <FiAlertCircle aria-hidden='true' className='size-5' />
+                  )}
                 </span>
-                <div>
-                  <p className='eyebrow mb-0! text-current! opacity-75'>
-                    VERIFICATION RESULT
+                <div className='min-w-0'>
+                  <p className='m-0 text-xs font-bold uppercase tracking-wider opacity-75'>
+                    Verification result
                   </p>
-                  <h2 className='my-[.2rem] font-[Manrope,sans-serif] text-[1.12rem] leading-[normal] font-bold'>
+                  <h2
+                    id='verification-result-heading'
+                    className='mt-1 text-xl font-semibold'
+                  >
                     {presentation.title}
                   </h2>
-                  <p className='my-[.35rem] text-[.82rem] leading-[1.6]'>
+                  <p className='mt-2 text-sm leading-6'>
                     {typeof result.message === 'string'
                       ? result.message
                       : presentation.text}
                   </p>
-                  <dl className='mt-[.8rem] mb-0'>
-                    {Object.entries(result)
-                      .filter(
-                        ([key, value]) =>
-                          ![
-                            'message',
-                            'code',
-                            'token',
-                            'id',
-                            'itemId',
-                            'publicToken',
-                          ].includes(key) &&
-                          [
-                            'status',
-                            'checkedAt',
-                            'productName',
-                            'batchName',
-                            'warning',
-                          ].includes(key) &&
-                          ['string', 'number', 'boolean'].includes(
-                            typeof value,
-                          ),
-                      )
-                      .map(([key, value]) => (
-                        <div
-                          className='flex gap-[.65rem] text-[.76rem]'
-                          key={key}
-                        >
-                          <dt className='capitalize opacity-[.72]'>
-                            {key.replace(/([A-Z])/g, ' $1')}
-                          </dt>
-                          <dd className='m-0 font-bold'>{String(value)}</dd>
-                        </div>
-                      ))}
-                  </dl>
                 </div>
               </div>
-            );
-          })()}
-        <form
-          onSubmit={submit}
-          className='my-[1.6rem] flex items-end gap-3 max-[761px]:flex-col max-[761px]:items-stretch'
-        >
-          <Field
-            className='flex-1'
-            label='Verification code'
-            autoComplete='off'
-            autoCapitalize='characters'
-            spellCheck={false}
-            required
-            value={code}
-            onChange={(event) => setCode(event.target.value)}
-            hint='The code is cleared from the field as soon as you submit.'
-          />
-          <Button
-            className='max-[761px]:w-full'
-            type='submit'
-            disabled={busy || loading}
-          >
-            {busy ? 'Checking…' : 'Check code'}{' '}
-            <span aria-hidden='true'>↗</span>
-          </Button>
-        </form>
-        <p className='border-t border-border pt-[1.2rem] text-[.73rem] text-[#849089]'>
-          A result is based on information provided by the product company. It
-          is not a substitute for independent quality or safety checks.
-        </p>
+              <dl className='mt-6 grid gap-0 border-t border-current/15'>
+                {Object.entries(result)
+                  .filter(
+                    ([key, value]) =>
+                      ![
+                        'message',
+                        'code',
+                        'token',
+                        'id',
+                        'itemId',
+                        'publicToken',
+                      ].includes(key) &&
+                      [
+                        'status',
+                        'checkedAt',
+                        'productName',
+                        'batchName',
+                        'warning',
+                      ].includes(key) &&
+                      ['string', 'number', 'boolean'].includes(typeof value),
+                  )
+                  .map(([key, value]) => (
+                    <div
+                      className='grid gap-1 border-b border-current/10 py-3 last:border-0 sm:grid-cols-[10rem_minmax(0,1fr)] sm:gap-4'
+                      key={key}
+                    >
+                      <dt className='text-sm capitalize opacity-75'>
+                        {key.replace(/([A-Z])/g, ' $1')}
+                      </dt>
+                      <dd className='m-0 wrap-break-word text-sm font-semibold'>
+                        {String(value)}
+                      </dd>
+                    </div>
+                  ))}
+              </dl>
+            </>
+          ) : (
+            <div className='grid min-h-56 content-center justify-items-center text-center'>
+              <span className='grid size-12 place-items-center rounded-full bg-brand-soft/35 text-brand'>
+                <FiInfo aria-hidden='true' className='size-5' />
+              </span>
+              <h2
+                id='verification-result-heading'
+                className='mt-4 text-lg font-semibold'
+              >
+                Your result will appear here
+              </h2>
+              <p className='mt-2 max-w-[40ch] text-sm leading-6 text-foreground-muted'>
+                Enter the verification code to see the status and any product
+                details available for this item.
+              </p>
+            </div>
+          )}
+        </section>
       </section>
     </main>
   );
